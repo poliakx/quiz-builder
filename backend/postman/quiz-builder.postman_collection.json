@@ -1,0 +1,560 @@
+{
+  "info": {
+    "name": "Quiz Builder API",
+    "description": "Full API flow for the Quiz Builder backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "quizId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Check that the server is running."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Server is running\",\n  \"timestamp\": \"2026-05-05T00:00:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quizzes",
+      "item": [
+        {
+          "name": "POST /quizzes — BOOLEAN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('quizId', json.data.id);",
+                  "  console.log('Saved quizId:', json.data.id);",
+                  "}",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('success true', () => pm.expect(json.success).to.be.true);",
+                  "pm.test('has id', () => pm.expect(json.data.id).to.be.a('string'));",
+                  "pm.test('questions count', () => pm.expect(json.data.questions.length).to.equal(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Boolean Quiz\",\n  \"questions\": [\n    {\n      \"text\": \"Is the sky blue?\",\n      \"type\": \"BOOLEAN\",\n      \"correctBoolean\": true\n    },\n    {\n      \"text\": \"Is water dry?\",\n      \"type\": \"BOOLEAN\",\n      \"correctBoolean\": false\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            },
+            "description": "Creates a quiz with two BOOLEAN questions. Saves `quizId` to collection variable."
+          }
+        },
+        {
+          "name": "POST /quizzes — INPUT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('question type INPUT', () => pm.expect(json.data.questions[0].type).to.equal('INPUT'));",
+                  "pm.test('answerText set', () => pm.expect(json.data.questions[0].answerText).to.equal('Paris'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Input Quiz\",\n  \"questions\": [\n    {\n      \"text\": \"What is the capital of France?\",\n      \"type\": \"INPUT\",\n      \"answerText\": \"Paris\"\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            },
+            "description": "Creates a quiz with one INPUT question."
+          }
+        },
+        {
+          "name": "POST /quizzes — CHECKBOX",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has 4 options', () => pm.expect(json.data.questions[0].options.length).to.equal(4));",
+                  "const correct = json.data.questions[0].options.filter(o => o.isCorrect);",
+                  "pm.test('2 correct options', () => pm.expect(correct.length).to.equal(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Checkbox Quiz\",\n  \"questions\": [\n    {\n      \"text\": \"Which are primary colours?\",\n      \"type\": \"CHECKBOX\",\n      \"options\": [\n        { \"text\": \"Red\",    \"isCorrect\": true  },\n        { \"text\": \"Green\",  \"isCorrect\": false },\n        { \"text\": \"Blue\",   \"isCorrect\": true  },\n        { \"text\": \"Yellow\", \"isCorrect\": false }\n      ]\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            },
+            "description": "Creates a quiz with one CHECKBOX question with 4 options (2 correct)."
+          }
+        },
+        {
+          "name": "POST /quizzes — Mixed (all 3 types)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('3 questions', () => pm.expect(json.data.questions.length).to.equal(3));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Mixed Quiz\",\n  \"questions\": [\n    {\n      \"text\": \"Is TypeScript a superset of JavaScript?\",\n      \"type\": \"BOOLEAN\",\n      \"correctBoolean\": true\n    },\n    {\n      \"text\": \"Who created Linux?\",\n      \"type\": \"INPUT\",\n      \"answerText\": \"Linus Torvalds\"\n    },\n    {\n      \"text\": \"Which are JavaScript frameworks?\",\n      \"type\": \"CHECKBOX\",\n      \"options\": [\n        { \"text\": \"React\",  \"isCorrect\": true  },\n        { \"text\": \"Vue\",    \"isCorrect\": true  },\n        { \"text\": \"Django\", \"isCorrect\": false },\n        { \"text\": \"Rails\",  \"isCorrect\": false }\n      ]\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            },
+            "description": "Creates a quiz with one question of each type."
+          }
+        },
+        {
+          "name": "GET /quizzes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('data is array', () => pm.expect(json.data).to.be.an('array'));",
+                  "pm.test('each item has numberOfQuestions', () => {",
+                  "  json.data.forEach(q => pm.expect(q).to.have.property('numberOfQuestions'));",
+                  "});",
+                  "pm.test('no questions array in list', () => {",
+                  "  json.data.forEach(q => pm.expect(q).to.not.have.property('questions'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            },
+            "description": "Returns summary list: id, title, numberOfQuestions, createdAt."
+          }
+        },
+        {
+          "name": "GET /quizzes/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has questions array', () => pm.expect(json.data.questions).to.be.an('array'));",
+                  "pm.test('questions have options', () => {",
+                  "  json.data.questions.forEach(q => pm.expect(q).to.have.property('options'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/{{quizId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes", "{{quizId}}"]
+            },
+            "description": "Returns full quiz with questions and nested options. Uses `quizId` saved from POST."
+          }
+        },
+        {
+          "name": "DELETE /quizzes/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success message', () => pm.expect(json.message).to.equal('Quiz deleted successfully'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/{{quizId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes", "{{quizId}}"]
+            },
+            "description": "Deletes the quiz saved in `quizId`. Cascade deletes all questions and options."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Errors",
+      "item": [
+        {
+          "name": "POST — missing title",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('success false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questions\": [\n    { \"text\": \"Some question\", \"type\": \"BOOLEAN\", \"correctBoolean\": true }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            }
+          }
+        },
+        {
+          "name": "POST — empty questions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mentions question', () => pm.expect(pm.response.json().message).to.include('question'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Empty Quiz\",\n  \"questions\": []\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            }
+          }
+        },
+        {
+          "name": "POST — BOOLEAN missing correctBoolean",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mentions BOOLEAN', () => pm.expect(pm.response.json().message).to.include('BOOLEAN'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bad BOOLEAN\",\n  \"questions\": [\n    { \"text\": \"True or false?\", \"type\": \"BOOLEAN\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            }
+          }
+        },
+        {
+          "name": "POST — INPUT missing answerText",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mentions INPUT', () => pm.expect(pm.response.json().message).to.include('INPUT'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bad INPUT\",\n  \"questions\": [\n    { \"text\": \"What is 2+2?\", \"type\": \"INPUT\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            }
+          }
+        },
+        {
+          "name": "POST — CHECKBOX only 1 option",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mentions CHECKBOX', () => pm.expect(pm.response.json().message).to.include('CHECKBOX'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bad CHECKBOX\",\n  \"questions\": [\n    {\n      \"text\": \"Pick one\",\n      \"type\": \"CHECKBOX\",\n      \"options\": [\n        { \"text\": \"Only option\", \"isCorrect\": true }\n      ]\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            }
+          }
+        },
+        {
+          "name": "POST — CHECKBOX no correct option",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mentions correct option', () => pm.expect(pm.response.json().message).to.include('correct'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"No Correct CHECKBOX\",\n  \"questions\": [\n    {\n      \"text\": \"Pick some\",\n      \"type\": \"CHECKBOX\",\n      \"options\": [\n        { \"text\": \"Option A\", \"isCorrect\": false },\n        { \"text\": \"Option B\", \"isCorrect\": false }\n      ]\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            }
+          }
+        },
+        {
+          "name": "POST — invalid question type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mentions invalid type', () => pm.expect(pm.response.json().message).to.include('invalid type'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bad Type Quiz\",\n  \"questions\": [\n    { \"text\": \"Some question\", \"type\": \"RADIO\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes"]
+            }
+          }
+        },
+        {
+          "name": "GET — quiz not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('success false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/nonexistent-id-000",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes", "nonexistent-id-000"]
+            }
+          }
+        },
+        {
+          "name": "DELETE — quiz not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('success false', () => pm.expect(pm.response.json().success).to.be.false);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/nonexistent-id-000",
+              "host": ["{{baseUrl}}"],
+              "path": ["quizzes", "nonexistent-id-000"]
+            }
+          }
+        },
+        {
+          "name": "GET — route not found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('not found message', () => pm.expect(pm.response.json().message).to.include('not found'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unknown-route",
+              "host": ["{{baseUrl}}"],
+              "path": ["unknown-route"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

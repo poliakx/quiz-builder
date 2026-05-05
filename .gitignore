@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.next/
+
+# Environment files
+.env
+.env.local
+*.db
+*.db-journal
+
+# Misc
+.DS_Store
+*.log
